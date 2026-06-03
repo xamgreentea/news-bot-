@@ -81,13 +81,14 @@ async def cmd_add_site(message: Message):
         )
         return
 
-    source_id = db.add_source(chat_id, feed_url, "rss", url)
+    db_type = "html" if "HTML" in feed_type else "rss"
+    source_id = db.add_source(chat_id, feed_url, db_type, url)
     if source_id is None:
         await msg.edit_text(f"⚠️ Этот сайт уже добавлен!", parse_mode="HTML")
         return
 
     # Сохраняем текущие публикации чтобы не спамить при первом запуске
-    await parser.fetch_and_save_seen(feed_url, source_id, db)
+    await parser.fetch_and_save_seen(feed_url, source_id, db, db_type)
 
     await msg.edit_text(
         f"✅ <b>Сайт добавлен!</b>\n"
@@ -123,7 +124,7 @@ async def cmd_add_instagram(message: Message):
         await msg.edit_text(f"⚠️ @{username} уже отслеживается!", parse_mode="HTML")
         return
 
-    await parser.fetch_and_save_seen(feed_url, source_id, db)
+    await parser.fetch_and_save_seen(feed_url, source_id, db, db_type)
 
     await msg.edit_text(
         f"✅ <b>Instagram добавлен!</b>\n"
